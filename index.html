@@ -3,125 +3,543 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Lumen — launcher Minecraft</title>
+    <title>Lumen — launcher Minecraft na Windows</title>
     <meta
       name="description"
-      content="Pobierz Lumen — prywatny launcher Minecraft na Windows."
+      content="Lumen to prywatny launcher Minecraft: instancje, paczki, Java i konto Microsoft w jednym ciemnym oknie."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23c4a7ff'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='16' font-family='Segoe UI' font-weight='800' fill='%230b0e13'%3EL%3C/text%3E%3C/svg%3E"
     />
     <style>
       :root {
-        --bg: #0b0e13;
-        --raised: #12151c;
-        --ink: #eef0f3;
-        --mute: #8b929e;
+        --bg: #07080c;
+        --panel: #10131a;
+        --ink: #f3f1f7;
+        --mute: #9a93a8;
         --accent: #c4a7ff;
-        --accent-dim: #a78bfa;
+        --accent-2: #7dd3fc;
         --line: rgba(255, 255, 255, 0.08);
+        --serif: "Source Serif 4", Georgia, serif;
+        --sans: Outfit, Segoe UI, sans-serif;
       }
       * {
         box-sizing: border-box;
       }
-      html,
+      html {
+        scroll-behavior: smooth;
+      }
       body {
         margin: 0;
-        min-height: 100%;
-        background: var(--bg);
         color: var(--ink);
-        font-family: Inter, Segoe UI, system-ui, sans-serif;
+        font-family: var(--sans);
+        background: var(--bg);
+        overflow-x: hidden;
       }
-      body {
-        display: grid;
-        place-items: center;
-        padding: 32px 20px;
+      a {
+        color: inherit;
+      }
+      .rays {
+        pointer-events: none;
+        position: fixed;
+        inset: 0;
+        z-index: 0;
         background:
-          radial-gradient(80% 50% at 20% 0%, rgb(196 167 255 / 0.16), transparent 55%),
-          var(--bg);
+          radial-gradient(70% 50% at 88% -10%, rgb(196 167 255 / 0.22), transparent 58%),
+          radial-gradient(45% 40% at 8% 20%, rgb(125 211 252 / 0.08), transparent 50%),
+          repeating-linear-gradient(
+            118deg,
+            transparent 0 46px,
+            rgb(196 167 255 / 0.028) 46px 47px
+          );
       }
-      main {
-        width: min(440px, 100%);
-        padding: 36px 32px;
-        border: 1px solid var(--line);
-        border-radius: 28px;
-        background: var(--raised);
-        box-shadow: 0 24px 80px rgb(0 0 0 / 0.45);
+      .wrap {
+        position: relative;
+        z-index: 1;
+        width: min(1120px, calc(100% - 32px));
+        margin: 0 auto;
+      }
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        backdrop-filter: blur(16px);
+        background: rgb(7 8 12 / 0.72);
+        border-bottom: 1px solid var(--line);
+      }
+      .nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 64px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        font-weight: 700;
+        letter-spacing: 0.04em;
       }
       .mark {
         display: grid;
-        width: 44px;
-        height: 44px;
+        width: 30px;
+        height: 30px;
         place-items: center;
-        border-radius: 14px;
+        border-radius: 9px;
         background: var(--accent);
         color: var(--bg);
+        font-size: 14px;
         font-weight: 800;
-        box-shadow: 0 0 28px rgb(196 167 255 / 0.35);
       }
-      h1 {
-        margin: 18px 0 8px;
-        font-size: 1.75rem;
-      }
-      p {
-        margin: 0;
+      .nav-links {
+        display: flex;
+        gap: 22px;
+        font-size: 14px;
         color: var(--mute);
-        line-height: 1.5;
+      }
+      .nav-links a {
+        text-decoration: none;
+      }
+      .nav-links a:hover {
+        color: var(--ink);
       }
       .btn {
-        display: block;
-        margin-top: 28px;
-        padding: 14px 18px;
-        border-radius: 16px;
-        background: var(--accent);
-        color: var(--bg);
-        font-weight: 700;
-        text-align: center;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border: 0;
+        border-radius: 999px;
+        padding: 12px 20px;
+        font: inherit;
+        font-weight: 600;
         text-decoration: none;
-        transition: background 0.15s ease;
+        cursor: pointer;
       }
-      .btn:hover {
-        background: var(--accent-dim);
+      .btn-accent {
+        background: var(--accent);
+        color: #12081c;
+        box-shadow: 0 0 32px rgb(196 167 255 / 0.28);
       }
-      .btn[aria-disabled="true"] {
-        pointer-events: none;
-        opacity: 0.55;
+      .btn-accent:hover {
+        filter: brightness(1.06);
+      }
+      .btn-ghost {
+        background: transparent;
+        color: var(--ink);
+        border: 1px solid var(--line);
+      }
+      .btn-ghost:hover {
+        background: rgb(255 255 255 / 0.04);
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: 1fr 1.05fr;
+        gap: 48px;
+        align-items: center;
+        padding: 72px 0 40px;
+      }
+      .kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 12px 5px 6px;
+        border: 1px solid rgb(196 167 255 / 0.28);
+        border-radius: 999px;
+        color: var(--accent);
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 99px;
+        background: var(--accent);
+        box-shadow: 0 0 10px var(--accent);
+      }
+      h1 {
+        margin: 18px 0 0;
+        font-family: var(--serif);
+        font-size: clamp(2.4rem, 5vw, 4.1rem);
+        font-weight: 600;
+        line-height: 1.08;
+        letter-spacing: -0.03em;
+      }
+      h1 em {
+        font-style: italic;
+        color: var(--accent);
+      }
+      .lead {
+        margin: 18px 0 0;
+        max-width: 38ch;
+        color: var(--mute);
+        font-size: 1.05rem;
+        line-height: 1.55;
+      }
+      .cta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 28px;
       }
       .meta {
-        margin-top: 14px;
-        font-size: 0.85rem;
+        margin: 12px 0 0;
+        color: var(--mute);
+        font-size: 13px;
       }
-      .note {
-        margin-top: 22px;
-        font-size: 0.8rem;
+      .stage {
+        position: relative;
+        min-height: 420px;
+      }
+      .glow {
+        position: absolute;
+        inset: 12% 8% 0;
+        background: radial-gradient(circle, rgb(196 167 255 / 0.28), transparent 68%);
+        filter: blur(24px);
+      }
+      .window {
+        position: relative;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: #0b0e13;
+        box-shadow:
+          0 40px 80px rgb(0 0 0 / 0.55),
+          0 0 0 1px rgb(196 167 255 / 0.08);
+        transform: perspective(1400px) rotateY(-8deg) rotateX(4deg);
+        transform-origin: 70% 50%;
+      }
+      .titlebar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 36px;
+        padding: 0 10px 0 12px;
+        border-bottom: 1px solid var(--line);
+        color: var(--mute);
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .traffic {
+        display: flex;
+        gap: 6px;
+      }
+      .traffic i {
+        width: 9px;
+        height: 9px;
+        border-radius: 99px;
+        background: #2a3140;
+      }
+      .app {
+        display: grid;
+        grid-template-columns: 148px 1fr;
+        min-height: 340px;
+      }
+      .side {
+        padding: 12px 10px;
+        border-right: 1px solid var(--line);
+        background: #12151c;
+      }
+      .side b {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 4px 0;
+        padding: 8px 10px;
+        border-radius: 10px;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--mute);
+      }
+      .side b.on {
+        background: rgb(196 167 255 / 0.14);
+        color: var(--accent);
+      }
+      .side .new {
+        margin-top: 10px;
+        background: var(--accent);
+        color: #12081c;
+        font-weight: 700;
+      }
+      .main {
+        padding: 16px 18px 20px;
+      }
+      .hi {
+        font-family: var(--serif);
+        font-size: 22px;
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-top: 14px;
+      }
+      .card {
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: #12151c;
+      }
+      .card .led {
+        height: 56px;
+        background:
+          radial-gradient(120% 90% at 20% 0%, rgb(196 167 255 / 0.45), transparent 60%),
+          #181c26;
+      }
+      .card.teal .led {
+        background:
+          radial-gradient(120% 90% at 20% 0%, rgb(125 211 252 / 0.4), transparent 60%),
+          #181c26;
+      }
+      .card p {
+        margin: 0;
+        padding: 10px 12px 12px;
+        font-size: 12px;
+      }
+      .card span {
+        display: block;
+        margin-top: 2px;
+        color: var(--mute);
+        font-size: 11px;
+      }
+      .bento {
+        display: grid;
+        grid-template-columns: 1.35fr 1fr 1fr;
+        grid-template-rows: auto auto;
+        gap: 14px;
+        padding: 28px 0 80px;
+      }
+      .tile {
+        padding: 22px;
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        background: rgb(16 19 26 / 0.86);
+      }
+      .tile.wide {
+        grid-column: 1 / 2;
+        grid-row: 1 / 3;
+      }
+      .tile h3 {
+        margin: 8px 0 0;
+        font-size: 1.15rem;
+      }
+      .tile p {
+        margin: 8px 0 0;
+        color: var(--mute);
+        line-height: 1.5;
+        font-size: 0.95rem;
+      }
+      .label {
+        color: var(--accent-2);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      .band {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 72px;
+        padding: 22px 26px;
+        border-radius: 24px;
+        background: linear-gradient(105deg, rgb(196 167 255 / 0.16), rgb(16 19 26 / 0.9) 55%);
+        border: 1px solid rgb(196 167 255 / 0.2);
+      }
+      .band h2 {
+        margin: 0;
+        font-family: var(--serif);
+        font-size: 1.7rem;
+        font-weight: 600;
+      }
+      footer {
+        padding: 0 0 48px;
+        color: var(--mute);
+        font-size: 13px;
+        line-height: 1.5;
+      }
+      @media (max-width: 900px) {
+        .nav-links {
+          display: none;
+        }
+        .hero,
+        .bento,
+        .app {
+          display: block;
+        }
+        .window {
+          transform: none;
+        }
+        .stage {
+          min-height: 0;
+          margin-top: 12px;
+        }
+        .tile.wide {
+          grid-column: auto;
+        }
+        h1 {
+          font-size: 2.4rem;
+        }
       }
     </style>
   </head>
   <body>
-    <main>
-      <div class="mark" aria-hidden="true">L</div>
-      <h1>Lumen</h1>
-      <p>Prywatny launcher Minecraft na Windows. Jedno kliknięcie — najnowszy instalator.</p>
-      <a
-        class="btn"
-        id="download"
-        href="https://github.com/VasstOFC/lumen-releases/releases/latest"
-        >Pobierz dla Windows</a
-      >
-      <p class="meta" id="meta">Ładowanie wersji…</p>
-      <p class="note">
-        Tylko Windows. Wymaga legalnego konta Microsoft z Minecraft Java Edition.
-      </p>
+    <div class="rays" aria-hidden="true"></div>
+    <header>
+      <div class="wrap nav">
+        <a class="brand" href="#">
+          <span class="mark">L</span>
+          Lumen
+        </a>
+        <nav class="nav-links">
+          <a href="#cechy">Co umie</a>
+          <a href="#pobierz">Pobieranie</a>
+        </nav>
+        <a class="btn btn-accent" href="#pobierz">Pobierz</a>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="hero" id="pobierz">
+        <div>
+          <span class="kicker"><i class="dot"></i> Windows · x64</span>
+          <h1>Wejdź do gry.<br /><em>Reszta już czeka.</em></h1>
+          <p class="lead">
+            Prywatny launcher Minecraft: instancje, paczki, Java i konto
+            Microsoft w jednym ciemnym oknie. Bez zielonego marketplace’u —
+            liliowe światło i Twoje światy.
+          </p>
+          <div class="cta">
+            <a
+              class="btn btn-accent"
+              id="download"
+              href="https://github.com/VasstOFC/lumen-releases/releases/latest"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M12 4v12m0 0 5-5m-5 5-5-5M4 20h16"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <span id="download-label">Pobierz Lumen</span>
+            </a>
+            <a class="btn btn-ghost" href="#cechy">Zobacz co jest w środku</a>
+          </div>
+          <p class="meta" id="meta">Szukam najnowszego instalatora…</p>
+        </div>
+        <div class="stage" aria-hidden="true">
+          <div class="glow"></div>
+          <div class="window">
+            <div class="titlebar">
+              <span>Lumen</span>
+              <span class="traffic"><i></i><i></i><i></i></span>
+            </div>
+            <div class="app">
+              <div class="side">
+                <b class="on">Start</b>
+                <b>Biblioteka</b>
+                <b>Galeria</b>
+                <b>Serwer</b>
+                <b class="new">+ Nowa instancja</b>
+              </div>
+              <div class="main">
+                <div class="hi">Cześć</div>
+                <div class="cards">
+                  <div class="card">
+                    <div class="led"></div>
+                    <p>Survival<i></i><span>Fabric · 1.21.1</span></p>
+                  </div>
+                  <div class="card teal">
+                    <div class="led"></div>
+                    <p>Cobblemon<span>Modpack · gotowe</span></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="bento" id="cechy">
+        <article class="tile wide">
+          <div class="label">Biblioteka</div>
+          <h3>Instancje z własnym światłem</h3>
+          <p>
+            Każda paczka ma swój odcień LED za ikoną — nie listę folderów.
+            Graj, zatrzymaj, odłącz od paczki i edytuj mody, gdy naprawdę
+            chcesz.
+          </p>
+        </article>
+        <article class="tile">
+          <div class="label">Paczki</div>
+          <h3>Modrinth i CurseForge</h3>
+          <p>Galeria, import ZIP i przeciąganie JAR na zawartość instancji.</p>
+        </article>
+        <article class="tile">
+          <div class="label">Konto</div>
+          <h3>Microsoft, zero kombinowania</h3>
+          <p>Logowanie z menu. Legalny Minecraft Java — nic więcej nie wpisujesz.</p>
+        </article>
+        <article class="tile">
+          <div class="label">Dom</div>
+          <h3>Serwer na LAN</h3>
+          <p>Własna sesja w sieci lokalnej, bez wychodzenia z launchera.</p>
+        </article>
+        <article class="tile">
+          <div class="label">Czas</div>
+          <h3>Aktualizacje w tle</h3>
+          <p>Nowy setup schodzi ze strony wydań. Ty klikasz Graj.</p>
+        </article>
+      </section>
+
+      <section class="band">
+        <h2>Gotowy na Windows.</h2>
+        <a
+          class="btn btn-accent"
+          id="download-2"
+          href="https://github.com/VasstOFC/lumen-releases/releases/latest"
+          >Pobierz instalator</a
+        >
+      </section>
+
+      <footer>
+        Lumen nie jest powiązany z Mojang ani Microsoft. Do gry potrzebujesz
+        legalnego konta Microsoft z Minecraft Java Edition. Instalator jest na
+        Windows x64.
+      </footer>
     </main>
+
     <script>
       const REPO = "VasstOFC/lumen-releases";
-      const btn = document.getElementById("download");
+      const buttons = ["download", "download-2"].map((id) =>
+        document.getElementById(id),
+      );
       const meta = document.getElementById("meta");
 
       function pickAsset(assets) {
         const names = assets || [];
-        const stable = names.find((a) => a.name === "Lumen-setup.exe");
-        if (stable) return stable;
-        return names.find(
-          (a) =>
-            a.name.endsWith("-setup.exe") && a.name.toLowerCase().startsWith("lumen"),
+        return (
+          names.find((a) => a.name === "Lumen-setup.exe") ||
+          names.find(
+            (a) =>
+              a.name.endsWith("-setup.exe") &&
+              a.name.toLowerCase().startsWith("lumen"),
+          )
         );
       }
 
@@ -134,18 +552,21 @@
           const asset = pickAsset(rel.assets);
           const tag = rel.tag_name || rel.name || "";
           if (asset?.browser_download_url) {
-            btn.href = asset.browser_download_url;
-            btn.textContent = "Pobierz Lumen " + (rel.name || tag);
+            buttons.forEach((btn) => {
+              if (!btn) return;
+              btn.href = asset.browser_download_url;
+            });
+            const label = document.getElementById("download-label");
+            if (label) label.textContent = "Pobierz Lumen " + (rel.name || tag);
             meta.textContent = asset.name + (tag ? " · " + tag : "");
           } else {
-            btn.href = rel.html_url || btn.href;
             meta.textContent =
-              "Brak pliku .exe w najnowszym wydaniu. Otwórz stronę GitHub Releases.";
+              "Instalator pojawi się po pierwszym wydaniu. Link otwiera GitHub Releases.";
           }
         })
         .catch(() => {
           meta.textContent =
-            "Nie udało się odczytać wydania. Użyj strony GitHub Releases.";
+            "Nie udało się odczytać wydania. Użyj GitHub Releases.";
         });
     </script>
   </body>
