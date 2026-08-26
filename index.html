@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lumen — launcher Minecraft</title>
+    <meta
+      name="description"
+      content="Pobierz Lumen — prywatny launcher Minecraft na Windows."
+    />
+    <style>
+      :root {
+        --bg: #0b0e13;
+        --raised: #12151c;
+        --ink: #eef0f3;
+        --mute: #8b929e;
+        --accent: #c4a7ff;
+        --accent-dim: #a78bfa;
+        --line: rgba(255, 255, 255, 0.08);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: Inter, Segoe UI, system-ui, sans-serif;
+      }
+      body {
+        display: grid;
+        place-items: center;
+        padding: 32px 20px;
+        background:
+          radial-gradient(80% 50% at 20% 0%, rgb(196 167 255 / 0.16), transparent 55%),
+          var(--bg);
+      }
+      main {
+        width: min(440px, 100%);
+        padding: 36px 32px;
+        border: 1px solid var(--line);
+        border-radius: 28px;
+        background: var(--raised);
+        box-shadow: 0 24px 80px rgb(0 0 0 / 0.45);
+      }
+      .mark {
+        display: grid;
+        width: 44px;
+        height: 44px;
+        place-items: center;
+        border-radius: 14px;
+        background: var(--accent);
+        color: var(--bg);
+        font-weight: 800;
+        box-shadow: 0 0 28px rgb(196 167 255 / 0.35);
+      }
+      h1 {
+        margin: 18px 0 8px;
+        font-size: 1.75rem;
+      }
+      p {
+        margin: 0;
+        color: var(--mute);
+        line-height: 1.5;
+      }
+      .btn {
+        display: block;
+        margin-top: 28px;
+        padding: 14px 18px;
+        border-radius: 16px;
+        background: var(--accent);
+        color: var(--bg);
+        font-weight: 700;
+        text-align: center;
+        text-decoration: none;
+        transition: background 0.15s ease;
+      }
+      .btn:hover {
+        background: var(--accent-dim);
+      }
+      .btn[aria-disabled="true"] {
+        pointer-events: none;
+        opacity: 0.55;
+      }
+      .meta {
+        margin-top: 14px;
+        font-size: 0.85rem;
+      }
+      .note {
+        margin-top: 22px;
+        font-size: 0.8rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="mark" aria-hidden="true">L</div>
+      <h1>Lumen</h1>
+      <p>Prywatny launcher Minecraft na Windows. Jedno kliknięcie — najnowszy instalator.</p>
+      <a
+        class="btn"
+        id="download"
+        href="https://github.com/VasstOFC/lumen-releases/releases/latest"
+        >Pobierz dla Windows</a
+      >
+      <p class="meta" id="meta">Ładowanie wersji…</p>
+      <p class="note">
+        Tylko Windows. Wymaga legalnego konta Microsoft z Minecraft Java Edition.
+      </p>
+    </main>
+    <script>
+      const REPO = "VasstOFC/lumen-releases";
+      const btn = document.getElementById("download");
+      const meta = document.getElementById("meta");
+
+      function pickAsset(assets) {
+        const names = assets || [];
+        const stable = names.find((a) => a.name === "Lumen-setup.exe");
+        if (stable) return stable;
+        return names.find(
+          (a) =>
+            a.name.endsWith("-setup.exe") && a.name.toLowerCase().startsWith("lumen"),
+        );
+      }
+
+      fetch("https://api.github.com/repos/" + REPO + "/releases/latest")
+        .then((r) => {
+          if (!r.ok) throw new Error("release");
+          return r.json();
+        })
+        .then((rel) => {
+          const asset = pickAsset(rel.assets);
+          const tag = rel.tag_name || rel.name || "";
+          if (asset?.browser_download_url) {
+            btn.href = asset.browser_download_url;
+            btn.textContent = "Pobierz Lumen " + (rel.name || tag);
+            meta.textContent = asset.name + (tag ? " · " + tag : "");
+          } else {
+            btn.href = rel.html_url || btn.href;
+            meta.textContent =
+              "Brak pliku .exe w najnowszym wydaniu. Otwórz stronę GitHub Releases.";
+          }
+        })
+        .catch(() => {
+          meta.textContent =
+            "Nie udało się odczytać wydania. Użyj strony GitHub Releases.";
+        });
+    </script>
+  </body>
+</html>
